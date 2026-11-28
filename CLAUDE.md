@@ -1,3 +1,24 @@
+This repo is a library of agent skills (Markdown, not application code), shipped as the `mattpocock-skills` Claude Code plugin and installable into other harnesses. `AGENTS.md` is a symlink to this file.
+
+## Commands
+
+There is no build or test suite. Checks:
+
+- `npm run check-frontmatter`: parses every `SKILL.md` frontmatter with the installer's `yaml` parser and requires `name` and `description`. The only CI check (`.github/workflows/check.yml`).
+- `claude plugin validate . --strict`: after touching `.claude-plugin/plugin.json` or `marketplace.json`.
+- `npm run check-plugin-version`: confirms `plugin.json`'s version matches `package.json`.
+- `scripts/list-skills.sh`: prints every `SKILL.md` path.
+
+## Skill anatomy
+
+A skill is a folder `skills/<bucket>/<name>/` holding `SKILL.md` (frontmatter `name`, `description`, optionally `disable-model-invocation: true`), `agents/openai.yaml` (`interface.display_name`, `interface.short_description`, `policy.allow_implicit_invocation`), and any supporting `.md` files the skill links to. The folder name is the skill name and must be unique across buckets, since `link-skills.sh` links by basename.
+
+## Releases
+
+Every user-visible skill change gets a changeset: `npm run changeset`, or hand-write `.changeset/<slug>.md` with `"mattpocock-skills": patch|minor` frontmatter and a one-paragraph, user-facing summary that links the issue. On push to `main`, `.github/workflows/release.yml` opens a "chore: version skills" PR that runs `npm run version` (`changeset version`, then syncs the version into `.claude-plugin/plugin.json`). Do not bump versions by hand.
+
+## Buckets
+
 Skills are organized into bucket folders under `skills/`:
 
 - `engineering/`: daily code work
